@@ -41,6 +41,27 @@ header nav a:hover {
     gap: 20px;
     padding: 10px 20px;
     position: relative;
+    width: 100%;
+}
+
+.categories-nav .suporte {
+    margin-left: auto;
+    padding: 0;
+    display: flex;
+    align-items: center;
+}
+
+.categories-nav .suporte a {
+    color: #fff;
+    font-weight: bold;
+    padding: 8px 12px;
+    display: block;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+.categories-nav .suporte a:hover {
+    color: #e76868;
 }
 
 .categories-nav a {
@@ -302,4 +323,81 @@ footer {
     text-align: center;
     color: #000;
     margin-top: 50px;
+}
+
+.btn-suporte {
+   color: #fff;
+    font-weight: bold;
+    padding: 8px 1px;
+    display: inline-block;
+    cursor: pointer;
+    transition: color 0.3s;
+}
+
+.btn-suporte:hover {
+    background-color: #9c1616;
+}   
+
+.form-suporte {
+    width: 450px;
+    max-width: 85%;
+    margin: 50px auto;
+    padding: 25px;
+    background-color: white;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.2);
+}
+
+.form-suporte h2 {
+    text-align: center;
+    color: #700606;
+}
+
+.form-suporte p {
+    text-align: center;
+}
+
+.form-suporte label {
+    display: block;
+    margin-top: 15px;
+    margin-bottom: 5px;
+}
+
+.form-suporte input,
+.form-suporte textarea {
+    width: 100%;
+    padding: 10px;
+    box-sizing: border-box;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-family: Arial;
+}
+
+.form-suporte textarea {
+    resize: vertical;
+}
+
+.form-suporte button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 20px;
+    background-color: #700606;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.form-suporte button:hover {
+    background-color: #9c1616;
+}
+
+.sucesso {
+    color: green;
+    font-weight: bold;
+}
+
+.erro {
+    color: red;
+    font-weight: bold;
 }

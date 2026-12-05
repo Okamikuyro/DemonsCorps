@@ -5,26 +5,51 @@ require_once 'app/cons.php';
 require_once 'app/DLL.php'; 
 
 
-$sql_religioes = "SELECT * FROM religioes";
-$res_religioes = banco($server, $user, $password, $db, $sql_religioes);
+$sql_panteoes = "SELECT * FROM panteao";
+$res_panteoes = banco($server, $user, $password, $db, $sql_panteoes);
 
-
+// 2. Consulta das categorias
 $sql_categorias = "SELECT * FROM categorias";
 $res_categorias = banco($server, $user, $password, $db, $sql_categorias);
 
+// 3. Consulta e filtro dos produtos
+if (isset($_GET['panteao']) && isset($_GET['categoria'])) {
+    $panteao = (int) $_GET['panteao'];
+    $categoria = (int) $_GET['categoria'];
 
-if (isset($_GET['religiao'])) {
-    $id = $_GET['religiao'];
-    $sql_produtos = "SELECT * FROM produtos WHERE Id_religioes = $id";
+    $sql_produtos = "SELECT * FROM produtos
+                     WHERE Id_Panteão = $panteao
+                     AND Id_categoria = $categoria";
+
+} elseif (isset($_GET['panteao'])) {
+    $id = (int) $_GET['panteao'];
+    $sql_produtos = "SELECT * FROM produtos WHERE Id_Panteão = $id";
+
 } elseif (isset($_GET['categoria'])) {
-    $id = $_GET['categoria'];
+    $id = (int) $_GET['categoria'];
     $sql_produtos = "SELECT * FROM produtos WHERE Id_categoria = $id";
+
 } else {
     $sql_produtos = "SELECT * FROM produtos";
 }
 
-
 $resultado = banco($server, $user, $password, $db, $sql_produtos);
+
+// Guarda os filtros selecionados para os links
+$filtro_categoria = "";
+$filtro_panteao = "";
+
+if (isset($_GET['categoria'])) {
+    $filtro_categoria = "&categoria=" . (int) $_GET['categoria'] .
+                        "&nome_categoria=" . urlencode($_GET['nome_categoria'] ?? '');
+}
+
+if (isset($_GET['panteao'])) {
+    $filtro_panteao = "&panteao=" . (int) $_GET['panteao'] .
+                     "&nome_panteao=" . urlencode($_GET['nome_panteao'] ?? '');
+}
+
+
 
 if (isset($_SESSION['usuario_id'])) {
     $nome = htmlspecialchars($_SESSION['usuario_nome']);
@@ -55,49 +80,70 @@ if (isset($_SESSION['usuario_id'])) {
     <div class="nav-item">
         <span class="texto-info">Religiões ▾</span>
         <div class="sub-navbar">
-            <a href="Vitrine.php">Padrão</a>
-            <?php while ($r = $res_religioes->fetch_assoc()): ?>
-                <a href="Vitrine.php?religiao=<?php echo $r['Id_religioes']; ?>&nome=<?php echo urlencode($r['Nome_religiao']); ?>">
-                    <?php echo $r['Nome_religiao']; ?>
+            <a href="Vitrine.php?<?php echo ltrim($filtro_categoria, '&'); ?>">
+                Padrão
+            </a>
+            <?php while ($r = $res_panteoes->fetch_assoc()): ?>
+                <a href="Vitrine.php?panteao=<?php echo $r['id']; ?>&nome_panteao=<?php echo urlencode($r['nome']); ?><?php echo $filtro_categoria; ?>">
+                    <?php echo $r['nome']; ?>
                 </a>
             <?php endwhile; ?>
         </div>
     </div>
-
     <div class="nav-item">
         <span class="texto-info">Categorias ▾</span>
         <div class="sub-navbar">
-            <a href="Vitrine.php">Padrão</a>
+            <a href="Vitrine.php?<?php echo ltrim($filtro_panteao, '&'); ?>">
+                Padrão
+            </a>
             <?php while ($c = $res_categorias->fetch_assoc()): ?>
-                <a href="Vitrine.php?categoria=<?php echo $c['Id_categoria']; ?>&nome=<?php echo urlencode($c['Nome_categoria']); ?>">
+                <a href="Vitrine.php?categoria=<?php echo $c['Id_categoria']; ?>&nome_categoria=<?php echo urlencode($c['Nome_categoria']); ?><?php echo $filtro_panteao; ?>">
                     <?php echo $c['Nome_categoria']; ?>
                 </a>
             <?php endwhile; ?>
         </div>
     </div>
+    <div class="nav-item suporte">  
+        <a href="Suporte.php">
+        Contato ao Suporte
+        </a>
+    </div>
 </nav>
-<?php if (isset($_GET['nome'])): ?>
-    <h2 class="titulo-categoria"><?php echo htmlspecialchars($_GET['nome']); ?></h2>
-<?php endif; ?>
+
+<div class="titulo-categoria">
+    <?php if (isset($_GET['panteao'])): ?>
+        <span>
+            Religião: <?php echo htmlspecialchars($_GET['nome_panteao']); ?>
+        </span>
+    <?php endif; ?>
+    <?php if (isset($_GET['categoria'])): ?>
+        <span>
+            Categoria: <?php echo htmlspecialchars($_GET['nome_categoria']); ?>
+        </span>
+    <?php endif; ?>
+    <?php if (!isset($_GET['panteao']) && !isset($_GET['categoria'])): ?>
+        <span>Todos os produtos</span>
+    <?php endif; ?>
+</div>
 
 <div class="parent">
     <?php while ($produto = $resultado->fetch_assoc()): ?>
         <div class="card-produto">
             <div class="foto-produto">
-                <img src="<?php echo $produto['foto']; ?>" class="img-produto">
+                <img src="<?php echo $produto['foto_produto']; ?>" class="img-produto">
             </div>
 
             <div class="info-produto">
                 <h3 class="nome-produto"><?php echo $produto['nome_produto']; ?></h3>
-                <p>R$ <?php echo $produto['Valor']; ?></p>
+                <p>R$ <?php echo $produto['valor_produto']; ?></p>
 
                 <div class="botoes-card">
                     <a href="" class="btn-ver-mais">Ver mais</a>
                     <form action="Controle_PHP.php" method="POST" style="display:inline;">
                         <input type="hidden" name="id" value="<?php echo $produto['id_produto']; ?>">
                         <input type="hidden" name="nome" value="<?php echo $produto['nome_produto']; ?>">
-                        <input type="hidden" name="valor" value="<?php echo $produto['Valor']; ?>">
-                        <input type="hidden" name="foto" value="<?php echo $produto['foto']; ?>">
+                        <input type="hidden" name="valor" value="<?php echo $produto['valor_produto']; ?>">
+                        <input type="hidden" name="foto" value="<?php echo $produto['foto_produto']; ?>">
                         <button type="submit" name="add_carrinho" class="btn-add-carrinho">Adicionar</button>
                     </form>
                 </div>
